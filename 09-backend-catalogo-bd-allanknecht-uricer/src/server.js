@@ -13,25 +13,63 @@ const app = express();
 app.use(cors(config.cors));
 app.use(express.json());
 
-const swaggerOptions = {
-    definition: {
-        openapi: '3.0.0',
-        info: {
-            title: 'API de Catálogo',
-            version: config.apiVersion,
-            description: 'API para gerenciamento de catálogo de produtos',
-        },
-        servers: [
-            {
-                url: `http://localhost:${config.port}`,
-                description: 'Servidor de desenvolvimento',
-            },
-        ],
-    },
-    apis: ['./src/routes/*.js', './src/controllers/*.js'],
-};
+const path = require('path');
+const fs = require('fs');
 
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
+let swaggerSpec;
+try {
+    const possiblePaths = [
+        path.join(__dirname, '../openapi.json'),
+        path.join(process.cwd(), 'openapi.json'),
+        path.join(__dirname, '../../openapi.json'),
+    ];
+    
+    let openApiPath = null;
+    for (const possiblePath of possiblePaths) {
+        if (fs.existsSync(possiblePath)) {
+            openApiPath = possiblePath;
+            break;
+        }
+    }
+    
+    if (!openApiPath) {
+        throw new Error('openapi.json não encontrado');
+    }
+    
+    const fileContent = fs.readFileSync(openApiPath, 'utf8');
+    swaggerSpec = JSON.parse(fileContent);
+    swaggerSpec.servers = [
+        {
+            url: `http://localhost:${config.port}`,
+            description: 'Servidor de desenvolvimento',
+        },
+    ];
+} catch (error) {
+    console.warn('Erro ao carregar openapi.json, usando swagger-jsdoc como fallback:', error.message);
+    const swaggerOptions = {
+        definition: {
+            openapi: '3.0.0',
+            info: {
+                title: 'API de Catálogo',
+                version: config.apiVersion,
+                description: 'API para gerenciamento de catálogo de produtos',
+            },
+            servers: [
+                {
+                    url: `http://localhost:${config.port}/api/${config.apiVersion}`,
+                    description: 'Servidor de desenvolvimento',
+                },
+            ],
+        },
+        apis: ['./src/routes/*.js', './src/controllers/*.js'],
+    };
+    swaggerSpec = swaggerJsdoc(swaggerOptions);
+}
+
+app.get('/api-docs.json', (req, res) => {
+    res.json(swaggerSpec);
+});
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(`/api/${config.apiVersion}/auth`, authRoutes);

@@ -29,7 +29,7 @@ docker-compose up -d
 ```
 - Porta: `5732`
 - Health: `http://localhost:5732/health`
-- Docs: `http://localhost:5732/api-docs`
+- Swagger UI: `http://localhost:5732/api-docs`
 
 ### 2. API de Sacola
 ```bash
@@ -39,6 +39,7 @@ docker-compose exec rails-api bundle exec rails server -b 0.0.0.0 -p 3002
 ```
 - Porta: `3002`
 - Health: `http://localhost:3002/health`
+- Swagger UI: `http://localhost:3002/api-docs`
 
 ### 3. Frontend
 Abra `10-int-front-back-allanknecht-uricer/index.html` no navegador.
@@ -69,8 +70,8 @@ Abra `10-int-front-back-allanknecht-uricer/index.html` no navegador.
 
 ## 📄 Documentação
 
-- **API Catálogo**: `openapi.json` + Swagger UI em `/api-docs`
-- **API Sacola**: `openapi.json`
+- **API Catálogo**: Swagger UI em `http://localhost:5732/api-docs` (usa `openapi.json`)
+- **API Sacola**: Swagger UI em `http://localhost:3002/api-docs` (usa `openapi.json`)
 
 ## 🗄️ Banco de Dados
 

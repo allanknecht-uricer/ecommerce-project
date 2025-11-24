@@ -2,6 +2,10 @@ Rails.application.routes.draw do
   # Health check
   get "/health", to: "health#index"
 
+  # Swagger/OpenAPI Documentation
+  get "/api-docs", to: "swagger#ui"
+  get "/api-docs/openapi.json", to: "swagger#index"
+
   # Sacola
   get "/sacola", to: "carts#show"
   delete "/sacola", to: "carts#destroy"
